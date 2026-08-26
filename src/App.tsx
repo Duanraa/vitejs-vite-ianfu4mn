@@ -3,13 +3,16 @@ import { Canvas } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import Warehouse from './warehouse/Warehouse';
 import Site from './warehouse/Site';
-import PlayerControls from './warehouse/PlayerControls';
+import PlayerControls, { CameraMode } from './warehouse/PlayerControls';
+import ClippingPlanes, { ClipState, DEFAULT_CLIP } from './warehouse/ClippingPlanes';
 import Hud from './warehouse/Hud';
 import { SITE } from './warehouse/data';
 import './App.css';
 
 export default function App() {
   const [started, setStarted] = useState(false);
+  const [mode, setMode] = useState<CameraMode>('walk');
+  const [clip, setClip] = useState<ClipState>(DEFAULT_CLIP);
 
   return (
     <div className="viewer-root">
@@ -37,10 +40,18 @@ export default function App() {
           </group>
           <Site />
 
-          <PlayerControls onStart={() => setStarted(true)} />
+          <PlayerControls mode={mode} onStart={() => setStarted(true)} />
+          <ClippingPlanes clip={clip} />
         </Suspense>
       </Canvas>
-      <Hud started={started} onReopen={() => setStarted(false)} />
+      <Hud
+        started={started}
+        onReopen={() => setStarted(false)}
+        mode={mode}
+        onModeChange={setMode}
+        clip={clip}
+        onClipChange={setClip}
+      />
     </div>
   );
 }
