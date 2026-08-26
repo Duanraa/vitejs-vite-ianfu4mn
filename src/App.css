@@ -9,7 +9,12 @@
 
 .viewer-root canvas {
   display: block;
-  cursor: crosshair;
+  cursor: grab;
+  touch-action: none;
+}
+
+.viewer-root canvas:active {
+  cursor: grabbing;
 }
 
 .hud-overlay {
@@ -68,17 +73,40 @@
   color: #9fe6b3 !important;
 }
 
-.hud-crosshair {
+.hud-hint-bar {
   position: absolute;
-  top: 50%;
   left: 50%;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+  bottom: 20px;
+  transform: translateX(-50%);
+  background: rgba(20, 24, 28, 0.85);
+  color: #f2f4f6;
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-size: 0.78rem;
+  padding: 8px 16px;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   pointer-events: none;
+}
+
+.hud-help-btn {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(20, 24, 28, 0.85);
+  color: #f2f4f6;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.hud-help-btn:hover {
+  border-color: #8fd0ff;
+  color: #8fd0ff;
 }
 
 .hud-legend {

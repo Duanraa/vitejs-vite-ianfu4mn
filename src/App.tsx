@@ -9,7 +9,7 @@ import { SITE } from './warehouse/data';
 import './App.css';
 
 export default function App() {
-  const [locked, setLocked] = useState(false);
+  const [started, setStarted] = useState(false);
 
   return (
     <div className="viewer-root">
@@ -37,10 +37,10 @@ export default function App() {
           </group>
           <Site />
 
-          <PlayerControls onLockChange={setLocked} />
+          <PlayerControls onStart={() => setStarted(true)} />
         </Suspense>
       </Canvas>
-      <Hud locked={locked} />
+      <Hud started={started} onReopen={() => setStarted(false)} />
     </div>
   );
 }

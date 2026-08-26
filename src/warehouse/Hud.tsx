@@ -1,26 +1,28 @@
 import { CELLS, OFFICE } from './data';
 
-export default function Hud({ locked }: { locked: boolean }) {
+export default function Hud({ started, onReopen }: { started: boolean; onReopen: () => void }) {
   return (
     <>
-      {!locked && (
+      {!started && (
         <div className="hud-overlay">
           <div className="hud-card">
             <h1>Entrepôt PRIMELOG — Pecquencourt (59)</h1>
             <p>Reconstitution 3D à partir des plans DCE (plan de masse, plan entrepôt, façades, toiture).</p>
-            <p className="hud-cta">Cliquez pour entrer dans la scène</p>
+            <p className="hud-cta">Cliquez-glissez pour commencer</p>
             <ul>
               <li><b>ZQSD / WASD</b> — se déplacer</li>
-              <li><b>Souris</b> — regarder</li>
+              <li><b>Cliquer-glisser</b> — regarder autour</li>
               <li><b>Maj</b> — courir</li>
-              <li><b>Échap</b> — relâcher la souris</li>
             </ul>
             <p className="hud-hint">Repérez les portes piétonnes marquées d'un liseré vert sur la façade sud pour entrer dans l'entrepôt.</p>
           </div>
         </div>
       )}
-      {locked && (
-        <div className="hud-crosshair" />
+      {started && (
+        <>
+          <button className="hud-help-btn" onClick={onReopen} aria-label="Revoir les instructions">?</button>
+          <div className="hud-hint-bar">Cliquer-glisser = regarder · ZQSD/WASD = avancer · Maj = courir</div>
+        </>
       )}
       <div className="hud-legend">
         <div className="hud-legend-title">Cellules</div>
