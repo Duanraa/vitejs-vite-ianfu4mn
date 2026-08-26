@@ -5,17 +5,24 @@
 // Convention de repère : X = longueur du bâtiment (axes structurels 01->17,
 // travées de 24,00 m), Z = profondeur (axes A->J), Y = hauteur. 1 unité = 1 m.
 
+// Teintes de bardage relevées sur DT500 (façades) : panneaux sandwich
+// RAL 7016 (gris anthracite, partie haute), RAL 7037 (gris poussière,
+// soubassement + portes), bandeau rouge brique (référence panneau coloré
+// Arcelor "Baxlt 4838" utilisée en soubassement haut et sur les bureaux),
+// et bandeau translucide en polycarbonate.
 export const COLORS = {
-  storage: '#aab4bd',
-  storageDark: '#8f9aa4',
+  ral7016: '#383e42',
+  ral7037: '#7d7f7d',
+  bardageRed: '#8a3a30',
+  polycarbonate: '#dff1f5',
   hazard: '#d98a3d',
   hazardStripe: '#f2c14e',
-  localCharge: '#93a3ad',
+  localCharge: '#8f9295',
   technical: '#7c8a93',
-  accentRed: '#9c3b32',
-  officeGrey: '#3c4650',
-  officeRed: '#8a3830',
-  roofRacking: '#5a636b',
+  accentRed: '#8a3a30',
+  officeGrey: '#383e42',
+  officeRed: '#8a3a30',
+  roofRacking: '#4a5054',
   ground: '#cfd6da',
   roadHeavy: '#4a4f54',
   roadLight: '#6b7378',
@@ -25,6 +32,27 @@ export const COLORS = {
   water: '#4a7f95',
   parkingLine: '#f4f4f0',
 } as const;
+
+// Découpage vertical du bardage (relevé sur la façade DT500 : soubassement
+// gris RAL 7037 jusqu'à +6,00, bandeau rouge jusqu'à +7,20, bandeau
+// polycarbonate translucide jusqu'à +7,60, puis panneaux RAL 7016 gris
+// anthracite jusqu'à l'acrotère).
+export interface FacadeBand {
+  yFrom: number;
+  yTo: number;
+  color: string;
+  translucent?: boolean;
+}
+
+export function facadeBands(height: number): FacadeBand[] {
+  const stops = [0, 6.0, 7.2, 7.6, height].filter((v, i, arr) => i === 0 || v > arr[i - 1]);
+  const colors = [COLORS.ral7037, COLORS.bardageRed, COLORS.polycarbonate, COLORS.ral7016];
+  const bands: FacadeBand[] = [];
+  for (let i = 0; i < stops.length - 1; i++) {
+    bands.push({ yFrom: stops[i], yTo: stops[i + 1], color: colors[i], translucent: colors[i] === COLORS.polycarbonate });
+  }
+  return bands;
+}
 
 export interface Cell {
   id: string;
@@ -37,6 +65,8 @@ export interface Cell {
   height: number;
   color: string;
   hazardous?: boolean;
+  /** Bardage multi-teintes (RAL 7016 / RAL 7037 / bandeau rouge / polycarbonate). */
+  banded?: boolean;
 }
 
 export interface Box3D {
@@ -67,12 +97,12 @@ export const EAVE_HEIGHT = 14.5;
 // Cellules de stockage, disposées d'ouest en est le long de la façade,
 // largeurs calculées à partir des surfaces réelles du tableau / profondeur commune.
 export const CELLS: Cell[] = [
-  { id: 'c1', label: 'Cellule 01\nStockage produits combustibles', area: 11993, x: 12, width: 94.4, z: 0, depth: WAREHOUSE_DEPTH, height: EAVE_HEIGHT, color: COLORS.storage },
-  { id: 'c2', label: 'Cellule 02\nStockage produits combustibles', area: 11964, x: 106.4, width: 94.2, z: 0, depth: WAREHOUSE_DEPTH, height: EAVE_HEIGHT, color: COLORS.storageDark },
-  { id: 'c3', label: 'Cellule 03\nStockage produits combustibles', area: 11964, x: 200.6, width: 94.2, z: 0, depth: WAREHOUSE_DEPTH, height: EAVE_HEIGHT, color: COLORS.storage },
-  { id: 'c4a', label: 'Cellule 04a\nProduits dangereux', area: 2991, x: 294.8, width: 47.1, z: 0, depth: WAREHOUSE_DEPTH / 2 - 1.5, height: EAVE_HEIGHT, color: COLORS.hazard, hazardous: true },
-  { id: 'c4b', label: 'Cellule 04b\nProduits dangereux', area: 2991, x: 294.8, width: 47.1, z: WAREHOUSE_DEPTH / 2 + 1.5, depth: WAREHOUSE_DEPTH / 2 - 1.5, height: EAVE_HEIGHT, color: COLORS.hazard, hazardous: true },
-  { id: 'c5', label: 'Cellule 05\nStockage produits combustibles', area: 6009, x: 341.9, width: 47.3, z: 0, depth: WAREHOUSE_DEPTH, height: EAVE_HEIGHT, color: COLORS.storageDark },
+  { id: 'c1', label: 'Cellule 01\nStockage produits combustibles', area: 11993, x: 12, width: 94.4, z: 0, depth: WAREHOUSE_DEPTH, height: EAVE_HEIGHT, color: COLORS.ral7016, banded: true },
+  { id: 'c2', label: 'Cellule 02\nStockage produits combustibles', area: 11964, x: 106.4, width: 94.2, z: 0, depth: WAREHOUSE_DEPTH, height: EAVE_HEIGHT, color: COLORS.ral7016, banded: true },
+  { id: 'c3', label: 'Cellule 03\nStockage produits combustibles', area: 11964, x: 200.6, width: 94.2, z: 0, depth: WAREHOUSE_DEPTH, height: EAVE_HEIGHT, color: COLORS.ral7016, banded: true },
+  { id: 'c4a', label: 'Cellule 04a\nProduits dangereux', area: 2991, x: 294.8, width: 47.1, z: 0, depth: WAREHOUSE_DEPTH / 2 - 1.5, height: EAVE_HEIGHT, color: COLORS.ral7016, banded: true, hazardous: true },
+  { id: 'c4b', label: 'Cellule 04b\nProduits dangereux', area: 2991, x: 294.8, width: 47.1, z: WAREHOUSE_DEPTH / 2 + 1.5, depth: WAREHOUSE_DEPTH / 2 - 1.5, height: EAVE_HEIGHT, color: COLORS.ral7016, banded: true, hazardous: true },
+  { id: 'c5', label: 'Cellule 05\nStockage produits combustibles', area: 6009, x: 341.9, width: 47.3, z: 0, depth: WAREHOUSE_DEPTH, height: EAVE_HEIGHT, color: COLORS.ral7016, banded: true },
 ];
 
 export const BUILDING_X0 = 0;
@@ -91,8 +121,10 @@ export const TECH_ROOMS: Box3D[] = [
   { id: 'chaufferie', label: 'Chaufferie (57 m²)', x: 0, width: 8, z: 143, depth: 7.1, height: 6.0, color: COLORS.technical },
 ];
 
-// Bâche sprinkler (réserve incendie), cuve circulaire visible sur le plan de masse.
+// Bâches à eau (réserves sprinkler + incendie), cuves circulaires visibles
+// sur le plan de masse et sur le rendu du projet (deux cuves accolées).
 export const SPRINKLER_TANK = { x: 20, z: 143, radius: 8.7, height: 4 };
+export const INCENDIE_TANK = { x: 38, z: 143, radius: 7.5, height: 4 };
 
 // Bâtiment bureaux R+1, en saillie sud entre Cellule 03 et Cellule 04,
 // façade bicolore (RAL 7016 gris anthracite / rouge brique) vue sur DT500.
@@ -208,6 +240,14 @@ export const RETENTION_BASIN = {
   z: SITE.buildingOffsetZ + WAREHOUSE_DEPTH + 44 + 100,
   radiusX: 55,
   radiusZ: 22,
+};
+
+// Rond-point paysager à l'entrée du site (accès depuis la voie publique, sud-ouest).
+export const ROUNDABOUT = {
+  x: 55,
+  z: SITE.buildingOffsetZ + WAREHOUSE_DEPTH + 44 + 128,
+  radius: 16,
+  islandRadius: 9,
 };
 
 export function generateParkingSpots(count: number, originX: number, originZ: number, rows: number, spotWidth = 2.5, spotDepth = 5) {
